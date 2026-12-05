@@ -6,6 +6,7 @@
 
 
 [Command/query reference](command-reference.md).
+[KQL follow-up: sign-in counts and timeline on synthetic data](kql/README.md)
 
 
 ## At a glance

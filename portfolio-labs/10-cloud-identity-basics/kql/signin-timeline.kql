@@ -1,0 +1,33 @@
+// Query 1: Count 50126 events by account and source IP.
+// Source: ../tests/fixtures/synthetic_signins.csv (8 synthetic events).
+datatable(User:string, IP:string, ErrorCode:int)
+[
+    "analyst@training.invalid",   "2001:db8::10", 50126,
+    "analyst@training.invalid",   "2001:db8::10", 50126,
+    "analyst@training.invalid",   "2001:db8::10", 50126,
+    "analyst@training.invalid",   "2001:db8::10", 50140,
+    "analyst@training.invalid",   "2001:db8::10", 0,
+    "analyst@training.invalid",   "2001:db8::10", 0,
+    "unrelated@training.invalid", "2001:db8::20", 50126,
+    "analyst@training.invalid",   "2001:db8::10", 53003
+]
+| where ErrorCode == 50126
+| summarize OlaySayisi = count() by User, IP
+| order by OlaySayisi desc
+
+// Query 2: Reconstruct the UTC sign-in timeline for one account and source IP.
+datatable(EventEpoch:long, User:string, IP:string, App:string, ErrorCode:int)
+[
+    1789027200, "analyst@training.invalid",   "2001:db8::10", "OfficeHome",  50126,
+    1789027205, "analyst@training.invalid",   "2001:db8::10", "OfficeHome",  50126,
+    1789027210, "analyst@training.invalid",   "2001:db8::10", "OfficeHome",  50126,
+    1789027211, "analyst@training.invalid",   "2001:db8::10", "OfficeHome",  50140,
+    1789027220, "analyst@training.invalid",   "2001:db8::10", "OfficeHome",  0,
+    1789027221, "analyst@training.invalid",   "2001:db8::10", "Outlook Web", 0,
+    1789027222, "unrelated@training.invalid", "2001:db8::20", "OfficeHome",  50126,
+    1789027225, "analyst@training.invalid",   "2001:db8::10", "OfficeHome",  53003
+]
+| where User == "analyst@training.invalid" and IP == "2001:db8::10"
+| extend TimeUTC = unixtime_seconds_todatetime(EventEpoch)
+| project TimeUTC, User, IP, App, ErrorCode
+| order by TimeUTC asc
